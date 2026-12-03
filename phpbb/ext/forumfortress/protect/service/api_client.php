@@ -55,7 +55,7 @@ require_once __DIR__ . '/ClientIp.php';
 class api_client
 {
 	public const PLATFORM = 'phpbb';
-	public const PLUGIN_VERSION = '1.3.6';
+	public const PLUGIN_VERSION = '1.3.7';
 	public const CONTROL_PLANE_BASE_URL = 'https://api.ffapi.net';
 	protected const HOURLY_SYNC_MIN_INTERVAL = 540;
 	protected const STANDARD_HEARTBEAT_INTERVAL_SECONDS = 3600;
@@ -139,7 +139,7 @@ class api_client
 		return max(self::MIN_HTTP_TIMEOUT_SECONDS, min(self::MAX_HTTP_TIMEOUT_SECONDS, (int) $timeout));
 	}
 
-	public function bootstrap_if_needed(bool $force = false): ?array
+	public function bootstrap_if_needed(bool $force = false, bool $setup = true): ?array
 	{
 		if (!$this->is_enabled())
 		{
@@ -178,10 +178,13 @@ class api_client
 			'api_key' => null,
 		];
 		$response = null;
-		$started_at = microtime(true);
+		$attempt_timeout = $setup ? 5 : ff_api_resilience::RUNTIME_CHECK_ENDPOINT_TIMEOUT_SECONDS;
+		$budget = $setup ? 10 : ff_api_resilience::RUNTIME_CHECK_TOTAL_BUDGET_SECONDS;
+		$deadline = hrtime(true) + $budget * 1000000000;
 		foreach ($this->bootstrap_bases_ordered() as $base)
 		{
-			if ((microtime(true) - $started_at) >= ff_api_resilience::RUNTIME_CHECK_TOTAL_BUDGET_SECONDS)
+			$remaining = (int) floor(($deadline - hrtime(true)) / 1000000000);
+			if ($remaining < 1)
 			{
 				break;
 			}
@@ -191,7 +194,7 @@ class api_client
 				$payload,
 				$base,
 				false,
-				ff_api_resilience::RUNTIME_CHECK_ENDPOINT_TIMEOUT_SECONDS,
+				min($attempt_timeout, $remaining),
 				false
 			);
 			$data = !empty($attempt['ok']) && isset($attempt['data']) && is_array($attempt['data']) ? $attempt['data'] : null;
@@ -575,7 +578,7 @@ class api_client
 		return $response;
 	}
 
-	public function hourly_sync(): void
+	public function hourly_sync(bool $setup = true): void
 	{
 		if (!$this->is_enabled())
 		{
@@ -593,7 +596,7 @@ class api_client
 
 		try
 		{
-			$this->bootstrap_if_needed();
+			$this->bootstrap_if_needed(false, $setup);
 		}
 		catch (\Throwable $e)
 		{
@@ -1935,7 +1938,7 @@ class api_client
 				$state = $this->load_endpoint_state();
 				unset($state['offline_pinned'], $state['issuer_node_id'], $state['offline_preferred_endpoint']);
 				$this->save_endpoint_state($state);
-				$bootstrap = $this->bootstrap_if_needed(true);
+				$bootstrap = $this->bootstrap_if_needed(true, strpos($path, '/v1/check/') !== 0);
 				if ($bootstrap)
 				{
 					$retried = $payload;
@@ -1980,7 +1983,7 @@ class api_client
 				{
 					$this->reset_identity();
 				}
-				$bootstrap = $this->bootstrap_if_needed(true);
+				$bootstrap = $this->bootstrap_if_needed(true, strpos($path, '/v1/check/') !== 0);
 				if ($bootstrap)
 				{
 					// Swap *all* identity fields the retry payload carries. The
@@ -2049,7 +2052,7 @@ class api_client
 				$previous_domain = (string) ($this->config['ffprotect_primary_domain'] ?? '');
 				$this->config->set('ffprotect_api_key', '');
 				$this->config->set('ffprotect_site_id', '');
-				$bootstrap = $this->bootstrap_if_needed(true);
+				$bootstrap = $this->bootstrap_if_needed(true, strpos($path, '/v1/check/') !== 0);
 				if (!$bootstrap)
 				{
 					$this->config->set('ffprotect_api_key', $previous_key);

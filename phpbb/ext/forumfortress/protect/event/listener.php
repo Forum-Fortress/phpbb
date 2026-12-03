@@ -67,7 +67,7 @@ class listener implements EventSubscriberInterface
 	{
 		try
 		{
-			$this->client->bootstrap_if_needed();
+			$this->client->bootstrap_if_needed(false, false);
 		}
 		catch (\Throwable $e)
 		{
@@ -166,7 +166,7 @@ class listener implements EventSubscriberInterface
 		{
 			try
 			{
-				$this->client->bootstrap_if_needed();
+				$this->client->bootstrap_if_needed(false, false);
 			}
 			catch (\Throwable $e)
 			{
@@ -175,7 +175,7 @@ class listener implements EventSubscriberInterface
 			// Throttled hourly sync on normal HTTP traffic when cron may not run (parity with XenForo Listener::maybeRunScheduledSync).
 			try
 			{
-				$this->client->hourly_sync();
+				$this->client->hourly_sync(false);
 			}
 			catch (\Throwable $e)
 			{

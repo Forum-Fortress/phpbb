@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.7 - Unreleased
+
+- Allow five seconds per setup endpoint while preserving shorter member and public-page bootstrap attempts.
+
 ## 1.3.6 - 2026-11-25
 
 - Report the visitor IP automatically behind reverse proxies that forward it.
