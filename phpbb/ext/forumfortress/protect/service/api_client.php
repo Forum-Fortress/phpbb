@@ -55,7 +55,7 @@ require_once __DIR__ . '/ClientIp.php';
 class api_client
 {
 	public const PLATFORM = 'phpbb';
-	public const PLUGIN_VERSION = '1.3.7';
+	public const PLUGIN_VERSION = '1.3.8';
 	public const CONTROL_PLANE_BASE_URL = 'https://api.ffapi.net';
 	protected const HOURLY_SYNC_MIN_INTERVAL = 540;
 	protected const STANDARD_HEARTBEAT_INTERVAL_SECONDS = 3600;
@@ -283,6 +283,31 @@ class api_client
 
 		return $this->request_json_control_plane('GET', '/v1/capabilities', [], $timeoutOverride ?? self::CONNECTION_TEST_TIMEOUT_SECONDS);
 	}
+
+    public function rebootstrap_for_registration(): bool
+    {
+        $key = trim((string) ($this->config['ffprotect_api_key'] ?? ''));
+        if ($key === '' || !$this->is_enabled()) return false;
+        $response = $this->request_json_control_plane('POST', '/v1/site/bootstrap', [
+            'domain' => $this->get_bootstrap_domain(), 'platform' => self::PLATFORM,
+            'platform_version' => PHPBB_VERSION, 'plugin_version' => self::PLUGIN_VERSION, 'api_key' => $key,
+        ], self::CONNECTION_TEST_TIMEOUT_SECONDS);
+        if (!is_array($response) || empty($response['api_key'])) return false;
+        $this->persist_identity($response);
+        return true;
+    }
+
+    public function admin_status(): \ForumFortressAdminStatus
+    {
+        require_once __DIR__ . '/ForumFortressAdminStatus.php';
+        $site = trim((string) ($this->config['ffprotect_site_id'] ?? ''));
+        $key = trim((string) ($this->config['ffprotect_api_key'] ?? ''));
+        return new \ForumFortressAdminStatus(
+            function () { return json_decode((string) $this->config_text->get('ffprotect_admin_status'), true); },
+            function ($state) { $this->config_text->set('ffprotect_admin_status', json_encode($state)); },
+            hash('sha256', implode("\n", [$this->get_domain(), $site, $key])), $this->is_enabled() && $site !== '' && $key !== '', self::PLATFORM, self::PLUGIN_VERSION
+        );
+    }
 
 	public function site_status(?int $timeoutOverride = null): ?array
 	{
@@ -604,10 +629,9 @@ class api_client
 
 		try
 		{
-			if ($this->should_run_daily_task('plugin_release_last_at'))
+			if ($setup && $this->admin_status()->releaseDue())
 			{
-				$this->plugin_release();
-				$this->mark_daily_task_run('plugin_release_last_at');
+				$this->admin_status()->recordRelease($this->plugin_release());
 			}
 		}
 		catch (\Throwable $e)
@@ -638,7 +662,7 @@ class api_client
 
 		try
 		{
-			$this->refresh_plan_cache_if_stale(true);
+			$this->refresh_plan_cache_if_stale(true, $setup);
 		}
 		catch (\Throwable $e)
 		{
@@ -1236,7 +1260,7 @@ class api_client
 	}
 
 	/** Bootstrap, catalog, capabilities, plugin-release: control, hot api, then edges. */
-	protected function request_json_control_plane(string $method, string $path, array $payload): ?array
+	protected function request_json_control_plane(string $method, string $path, array $payload, ?int $timeoutOverride = null): ?array
 	{
 		$this->last_request_error = null;
 		$bases = $this->control_plane_request_bases();
@@ -1255,7 +1279,7 @@ class api_client
 		}
 		foreach ($bases as $base)
 		{
-			$attempt = $this->request_json_on_base($method, $path, $payload, $base, false, null, false);
+			$attempt = $this->request_json_on_base($method, $path, $payload, $base, false, $timeoutOverride, false);
 			if (!empty($attempt['ok']) && isset($attempt['data']) && is_array($attempt['data']))
 			{
 				return $attempt['data'];
@@ -2341,7 +2365,7 @@ class api_client
 		return $this->delete_rejected_users_enabled() ? 'spam_clean' : 'reject';
 	}
 
-	protected function refresh_plan_cache_if_stale(bool $force): void
+	protected function refresh_plan_cache_if_stale(bool $force, bool $recordAdminStatus = false): void
 	{
 		$state = $this->load_endpoint_state();
 		$last = (int) ($state['plan_checked_at'] ?? 0);
@@ -2350,6 +2374,8 @@ class api_client
 			return;
 		}
 		$status = $this->site_status();
+        if ($recordAdminStatus && is_array($status)) $this->admin_status()->recordStatus($status);
+        $state = $this->load_endpoint_state();
 		$state['plan_checked_at'] = (int) time();
 		if (is_array($status) && !empty($status['plan']))
 		{

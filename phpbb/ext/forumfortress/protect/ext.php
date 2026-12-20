@@ -60,9 +60,21 @@ class ext extends \phpbb\extension\base
 		if ($state === false)
 		{
 			$this->purge_orphan_acp_modules();
+			$this->purge_legacy_config();
 		}
 
 		return $state;
+	}
+
+	// Some old migration reversals restore retired keys after their original
+	// migrations have been removed. Purge the plugin-owned legacy values last.
+	protected function purge_legacy_config(): void
+	{
+		$config = $this->container->get('config');
+		foreach (['ffprotect_control_base_url', 'ffprotect_timeout_pending', 'ffprotect_timeout_post_meta'] as $name)
+		{
+			$config->delete($name);
+		}
 	}
 
 	protected function purge_orphan_acp_modules(): void

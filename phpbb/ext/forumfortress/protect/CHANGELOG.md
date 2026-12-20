@@ -1,6 +1,12 @@
 # Changelog
 
-## 1.3.7 - Unreleased
+## 1.3.8
+
+- Remove retired plugin configuration keys after native data purge.
+
+- Add the account registration, plan usage, and verified plugin update card to the ACP.
+
+## 1.3.7
 
 - Allow five seconds per setup endpoint while preserving shorter member and public-page bootstrap attempts.
 

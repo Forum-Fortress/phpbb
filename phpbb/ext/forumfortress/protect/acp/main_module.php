@@ -46,6 +46,7 @@ class main_module
 		$site_status = null;
 		$forum_stats = null;
 		$plugin_release = null;
+        $card = null;
 		$did_bootstrap = false;
 		$early_bootstrap_payload = null;
 
@@ -235,18 +236,22 @@ class main_module
 			}
 		}
 
-		if ($client->is_enabled() && trim((string) ($config['ffprotect_api_key'] ?? '')) !== '')
-		{
-			try
-			{
-				$site_status = $client->site_status(self::CONNECTION_TEST_TIMEOUT_SECONDS);
-				$forum_stats = $client->forum_stats(self::CONNECTION_TEST_TIMEOUT_SECONDS);
-				$plugin_release = $client->plugin_release(self::CONNECTION_TEST_TIMEOUT_SECONDS);
-			}
-			catch (\Throwable $e)
-			{
-			}
-		}
+        $refresh = $request->is_set_post('action_refresh');
+        if ($refresh && !check_form_key('forumfortress_settings')) {
+            trigger_error('FORM_INVALID');
+            return;
+        }
+        $card = $client->admin_status()->refresh([$client, 'site_status'], [$client, 'plugin_release'], $refresh || $action_result !== null || $did_bootstrap);
+        $site_status = $card['status'];
+        $forum_stats = $site_status['stats'] ?? null;
+        $plugin_release = $card['release'];
+
+        foreach (\ForumFortressAdminStatus::labels($card) as $label => $value) {
+            $template->assign_block_vars('ffprotect_account_row', ['LABEL' => $label, 'VALUE' => $value]);
+        }
+        foreach (\ForumFortressAdminStatus::warnings($card) as $warning) {
+            $template->assign_block_vars('ffprotect_account_warning', ['TEXT' => $warning]);
+        }
 
 		$forum_last_synced = (int) ($endpoint_summary['last_site_ping_at'] ?? 0);
 		$last_health_at = (int) ($endpoint_summary['last_health_at'] ?? 0);
@@ -281,7 +286,15 @@ class main_module
 			'FFPROTECT_SITE_STATUS' => $site_status ? true : false,
 			'FFPROTECT_SITE_PLAN' => (string) ($site_status['plan'] ?? ''),
 			'FFPROTECT_SITE_REGISTRATION_REQUIRED' => isset($site_status['registration_required']) ? ((bool) $site_status['registration_required'] ? $user->lang('ACP_FORUMFORTRESS_YES') : $user->lang('ACP_FORUMFORTRESS_NO')) : $user->lang('ACP_FORUMFORTRESS_UNKNOWN'),
-			'FFPROTECT_SHOW_REGISTRATION' => (int) ((isset($site_status['registration_required']) && (bool) $site_status['registration_required']) || (empty($config['ffprotect_site_id']))),
+			'FFPROTECT_SHOW_REGISTRATION' => in_array($card['account'], ['anonymous', 'pending', 'recovery'], true),
+            'FFPROTECT_ACCOUNT_PENDING' => $card['account'] === 'pending',
+            'FFPROTECT_ACCOUNT_RECOVERY' => $card['account'] === 'recovery',
+            'FFPROTECT_ACCOUNT_ANON' => $card['account'] === 'anonymous',
+            'FFPROTECT_ACCOUNT_LINKED' => $card['account'] === 'linked',
+            'FFPROTECT_ACCOUNT_UNKNOWN' => $card['account'] === 'unknown',
+            'FFPROTECT_ACCOUNT_ACTIVE' => $card['active'],
+            'FFPROTECT_ACCOUNT_LIMITED' => $card['limited'],
+            'FFPROTECT_REGISTRATION_ALLOWED' => $card['registrationAllowed'],
 			'FFPROTECT_SITE_ATTACK_MODE' => isset($site_status['attack_mode_active']) ? ((bool) $site_status['attack_mode_active'] ? $user->lang('ACP_FORUMFORTRESS_ACTIVE') : $user->lang('ACP_FORUMFORTRESS_INACTIVE')) : $user->lang('ACP_FORUMFORTRESS_UNKNOWN'),
 			'FFPROTECT_ATTACK_MODE_ACTIVE' => !empty($site_status['attack_mode_active']),
 			'FFPROTECT_SITE_DATASET_VERSION' => (string) ($site_status['dataset_version'] ?? ''),
@@ -292,10 +305,10 @@ class main_module
 			'FFPROTECT_TEST_ANSWERED_ENDPOINT' => (string) (($action_result['answered_endpoint'] ?? '') ?: ($endpoint_summary['last_responded'] ?? '')),
 			'FFPROTECT_FORUM_LAST_SYNCED_TEXT' => $forum_last_synced > 0 ? gmdate('Y-m-d H:i:s', $forum_last_synced) . ' UTC' : '',
 			'FFPROTECT_PLUGIN_VERSION' => \forumfortress\protect\service\api_client::PLUGIN_VERSION,
-			'FFPROTECT_PLUGIN_RELEASE' => $plugin_release ? true : false,
+			'FFPROTECT_PLUGIN_RELEASE' => !empty($plugin_release['url']),
 			'FFPROTECT_PLUGIN_LATEST_VERSION' => (string) ($plugin_release['latest_version'] ?? ''),
-			'FFPROTECT_PLUGIN_UPDATE_AVAILABLE' => (int) (!empty($plugin_release['upgrade_available'])),
-			'FFPROTECT_PLUGIN_DOWNLOAD_URL' => (string) ($plugin_release['download_url'] ?? ''),
+			'FFPROTECT_PLUGIN_UPDATE_AVAILABLE' => (int) (($plugin_release['state'] ?? '') === 'available'),
+			'FFPROTECT_PLUGIN_DOWNLOAD_URL' => (string) ($plugin_release['url'] ?? ''),
 			'FFPROTECT_FORUM_STATS' => $forum_stats ? true : false,
 			'FFPROTECT_CURRENT_MONTH_CHECKS' => (int) ($forum_stats['current_month_checks'] ?? 0),
 			'FFPROTECT_ALLOWS' => (int) ($forum_stats['allows'] ?? 0),
@@ -462,11 +475,14 @@ class main_module
 		try
 		{
 			$client->clear_last_request_error();
-			$client->bootstrap_if_needed(true);
-			$payload = $client->register_site($email);
-			$result['payloads'] = [
-				'registration' => $payload !== null ? 'OK' : $this->no_response_detail($user, $client),
-			];
+			$response = $client->admin_status()->register($email, static function ($address, $account) use ($client) {
+                if ($account === 'recovery' && !$client->rebootstrap_for_registration()) return null;
+                return $client->register_site($address);
+            });
+            $result['error'] = $response['error'] ?? null;
+            if (!$result['error']) {
+                $result['payloads'] = ['registration' => ($response['status'] ?? '') === 'pending' ? 'Check your email to finish registration.' : 'Refresh account status to confirm registration.'];
+            }
 		}
 		catch (\Throwable $e)
 		{

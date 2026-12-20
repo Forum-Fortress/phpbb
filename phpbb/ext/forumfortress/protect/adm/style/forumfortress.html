@@ -8,7 +8,7 @@
 	<section class="ffCard ffHero">
 		<div class="ffHeroHeader"><div class="ffMark" aria-hidden="true"><i></i><i></i><i></i></div><div class="ffHeroCopy"><strong>{L_ACP_FORUMFORTRESS_SETTINGS}</strong><span>{L_ACP_FORUMFORTRESS_EXPLAIN}</span></div><span class="ffPill<!-- IF FFPROTECT_SITE_STATUS --> is-connected<!-- ENDIF -->"><!-- IF FFPROTECT_SITE_STATUS -->{L_ACP_FORUMFORTRESS_CONNECTED}<!-- ELSE -->{L_ACP_FORUMFORTRESS_CONFIGURED}<!-- ENDIF --></span></div>
 		<form method="post" action="{U_ACTION}" class="ffActionGrid" rel="noopener noreferrer">
-			<!-- IF FFPROTECT_CAN_PORTAL and FFPROTECT_ENABLED --><input class="button1 ffButton ffButton--primary" type="submit" name="action_portal" value="{L_ACP_FORUMFORTRESS_PORTAL_LOGIN}" formtarget="_blank" /><!-- ENDIF -->
+			<!-- IF FFPROTECT_CAN_PORTAL and FFPROTECT_ENABLED --><input class="button1 ffButton ffButton--primary" type="submit" name="action_portal" value="Open Forum Fortress portal ↗" formtarget="_blank" /><!-- ENDIF -->
 			<!-- IF FFPROTECT_CAN_PORTAL --><!-- IF FFPROTECT_ATTACK_MODE_ACTIVE --><input class="button1 ffButton" type="submit" name="action_attack_off" value="{L_ACP_FORUMFORTRESS_ATTACK_MODE_DISABLE}" /><!-- ELSE --><input class="button1 ffButton ffButton--attack" type="submit" name="action_attack_on" value="{L_ACP_FORUMFORTRESS_ATTACK_MODE_ENABLE}" /><!-- ENDIF --><!-- ENDIF -->
 			<input class="button1 ffButton" type="submit" name="action_test" value="{L_ACP_FORUMFORTRESS_RUN_TEST}" />
 			{S_FORM_TOKEN}
@@ -23,6 +23,27 @@
 	<!-- IF FFPROTECT_ACTION_RESULT -->
 	<div class="<!-- IF FFPROTECT_ACTION_RESULT_ERROR -->ffNotice ffNotice--error<!-- ELSE -->ffNotice ffNotice--success<!-- ENDIF -->"><span><strong>{L_ACP_FORUMFORTRESS_TEST_RESULT}</strong><!-- IF FFPROTECT_ACTION_RESULT_ERROR --> {FFPROTECT_ACTION_RESULT_ERROR}<!-- ENDIF --></span></div>
 	<!-- ENDIF -->
+
+    <!-- IF FFPROTECT_CAN_PORTAL and FFPROTECT_ENABLED -->
+    <section class="ffCard ffAccountCard">
+        <div class="ffSectionHeader"><strong>Account and protection</strong><span class="ffAccountState" data-state="<!-- IF FFPROTECT_ACCOUNT_ACTIVE -->active<!-- ELSEIF FFPROTECT_ACCOUNT_LIMITED -->limited<!-- ELSE -->attention<!-- ENDIF -->"><!-- IF FFPROTECT_ACCOUNT_ACTIVE -->Protection active<!-- ELSEIF FFPROTECT_ACCOUNT_LIMITED -->Protection limited<!-- ELSE -->Protection needs attention<!-- ENDIF --></span></div>
+        <div class="ffAccountBody">
+            <!-- BEGIN ffprotect_account_warning --><p class="ffAccountWarning">{ffprotect_account_warning.TEXT}</p><!-- END ffprotect_account_warning -->
+            <!-- IF FFPROTECT_ACCOUNT_ANON and FFPROTECT_ACCOUNT_ACTIVE --><p>Link your email so you can sign in to Forum Fortress directly. Your forum is already protected.</p><p>Registration is recommended and free. In the portal, you can review the reasons and details behind checks and report incorrect decisions. You can register without upgrading.</p><!-- ELSEIF FFPROTECT_ACCOUNT_PENDING --><p><strong>Check your email to finish registration.</strong> After confirming, refresh this page. To resend, enter the same email address again.</p><!-- ELSEIF FFPROTECT_ACCOUNT_RECOVERY --><p>Confirm the email address to recover your Forum Fortress account.</p><!-- ELSEIF FFPROTECT_ACCOUNT_LINKED --><p><strong>Account linked</strong></p><!-- ELSEIF FFPROTECT_ACCOUNT_UNKNOWN --><p>Account verification status is unavailable. Open the portal for account details.</p><!-- ENDIF -->
+            <div class="ffAccountActions">
+            <!-- IF FFPROTECT_SHOW_REGISTRATION -->
+            <form class="ffAccountForm" method="post" action="{U_ACTION}">
+                <div class="ffEmailField"><label for="registration_email">Email address</label><input type="email" id="registration_email" name="registration_email" maxlength="254" autocomplete="email" required /></div>
+                <button type="submit" name="action_register" class="button1 ffButton ffButton--primary"<!-- IF not FFPROTECT_REGISTRATION_ALLOWED --> disabled<!-- ENDIF -->><!-- IF FFPROTECT_ACCOUNT_PENDING -->Resend confirmation<!-- ELSEIF FFPROTECT_ACCOUNT_RECOVERY -->Re-register<!-- ELSE -->Register free<!-- ENDIF --></button>{S_FORM_TOKEN}
+            </form>
+            <!-- ENDIF -->
+            <form method="post" action="{U_ACTION}"><button type="submit" name="action_refresh" class="button2 ffButton ffButton--quiet"><!-- IF FFPROTECT_ACCOUNT_PENDING -->I’ve confirmed — refresh<!-- ELSE -->Refresh status<!-- ENDIF --></button>{S_FORM_TOKEN}</form>
+            </div>
+        </div>
+        <div class="ffStatusGrid"><!-- BEGIN ffprotect_account_row --><div class="ffMetric"><span>{ffprotect_account_row.LABEL}</span><strong style="white-space:normal">{ffprotect_account_row.VALUE}</strong></div><!-- END ffprotect_account_row -->
+        <!-- IF FFPROTECT_PLUGIN_RELEASE --><div class="ffMetric"><a href="{FFPROTECT_PLUGIN_DOWNLOAD_URL}" target="_blank" rel="noopener noreferrer">Download plugin update</a></div><!-- ENDIF --></div>
+    </section>
+    <!-- ENDIF -->
 
 	<section class="ffCard">
 		<div class="ffSectionHeader"><div><strong>{L_ACP_FORUMFORTRESS_SITE_STATUS}</strong><span>{L_ACP_FORUMFORTRESS_CURRENT_DETAILS}</span></div><a href="{U_ACTION}">{L_ACP_FORUMFORTRESS_REFRESH}</a></div>
@@ -79,13 +100,7 @@
 				<dl><dt>{L_ACP_FORUMFORTRESS_LAST_FAILURE}</dt><dd><!-- IF FFPROTECT_LAST_FAILURE_TEXT -->{FFPROTECT_LAST_FAILURE_TEXT}<!-- ELSE -->{L_ACP_FORUMFORTRESS_NONE}<!-- ENDIF --></dd></dl>
 				<dl><dt>{L_ACP_FORUMFORTRESS_FORUM_LAST_SYNCED}</dt><dd><!-- IF FFPROTECT_FORUM_LAST_SYNCED_TEXT -->{FFPROTECT_FORUM_LAST_SYNCED_TEXT}<!-- ELSE -->{L_ACP_FORUMFORTRESS_UNKNOWN}<!-- ENDIF --></dd></dl>
 				<dl><dt>{L_ACP_FORUMFORTRESS_DATASET_VERSION}</dt><dd><!-- IF FFPROTECT_SITE_DATASET_VERSION -->{FFPROTECT_SITE_DATASET_VERSION}<!-- ELSE -->{L_ACP_FORUMFORTRESS_UNKNOWN}<!-- ENDIF --></dd></dl>
-				<!-- IF FFPROTECT_PLUGIN_RELEASE --><dl><dt>{L_ACP_FORUMFORTRESS_PLUGIN_UPDATES}</dt><dd><!-- IF FFPROTECT_PLUGIN_UPDATE_AVAILABLE -->{L_ACP_FORUMFORTRESS_UPDATE_AVAILABLE} {L_ACP_FORUMFORTRESS_LATEST_VERSION} {FFPROTECT_PLUGIN_LATEST_VERSION}. <a href="{FFPROTECT_PLUGIN_DOWNLOAD_URL}" target="_blank" rel="noopener">{L_ACP_FORUMFORTRESS_DOWNLOAD_UPDATE}</a><!-- ELSE -->{L_ACP_FORUMFORTRESS_UP_TO_DATE}<!-- ENDIF --></dd></dl><!-- ENDIF -->
 			</fieldset>
-			<!-- IF FFPROTECT_SHOW_REGISTRATION -->
-			<form method="post" action="{U_ACTION}">
-				<fieldset><legend>{L_ACP_FORUMFORTRESS_REGISTRATION}</legend><dl><dt><label for="registration_email">{L_ACP_FORUMFORTRESS_REGISTRATION_EMAIL}{L_COLON}</label></dt><dd><input type="email" class="text medium" id="registration_email" name="registration_email" value="" /><input class="button1 ffButton ffButton--primary" type="submit" name="action_register" value="{L_ACP_FORUMFORTRESS_COMPLETE_REGISTRATION}" /></dd></dl>{S_FORM_TOKEN}</fieldset>
-			</form>
-			<!-- ENDIF -->
 		</div>
 	</details>
 

@@ -301,3 +301,42 @@
 		gap: 5px;
 	}
 }
+
+.ffDashboard { min-width: 0; }
+.ffDashboard .ffHeroHeader, .ffDashboard .ffSectionHeader { flex-wrap: wrap; gap: 8px 14px; }
+.ffDashboard .ffHeroCopy { min-width: 0; overflow-wrap: anywhere; }
+.ffDashboard .ffMetric strong { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.ffDashboard .ffAccountCard .ffSectionHeader { padding: 16px; }
+.ffDashboard .ffAccountState { display: inline-block; padding: 5px 10px; border-radius: 20px; background: rgba(127,127,127,.13); color: inherit; font-size: 12px; font-weight: 700; line-height: 1.4; }
+.ffDashboard .ffAccountState[data-state="active"] { color: #08663b; background: #e3f4e9; }
+.ffDashboard .ffAccountState[data-state="limited"] { color: #754603; background: #fff0d1; }
+.ffDashboard .ffAccountBody { display: grid; gap: 12px; padding: 16px; min-width: 0; font-size: 14px; }
+.ffDashboard .ffAccountBody p { margin: 0; line-height: 1.5; color: inherit; max-width: 75ch; overflow-wrap: anywhere; }
+.ffDashboard .ffAccountWarning { padding: 10px 12px; border-left: 3px solid #b86313; background: rgba(184,99,19,.10); border-radius: 4px; }
+.ffDashboard .ffAccountActions { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 10px; max-width: 850px; }
+.ffDashboard .ffAccountForm { display: flex; align-items: flex-end; flex: 1 1 360px; min-width: 0; flex-wrap: wrap; gap: 10px; margin: 0; }
+.ffDashboard .ffEmailField { display: grid; flex: 1 1 190px; gap: 6px; min-width: 0; margin: 0; }
+.ffDashboard .ffEmailField label { font-weight: 600; line-height: 1.35; }
+.ffDashboard .ffEmailField input[type=email] { display: block; width: 100%; min-width: 0; max-width: 100%; min-height: 42px; box-sizing: border-box; padding: 9px 11px; border: 1px solid #8b99a5; border-radius: 6px; font: inherit; font-size: 16px; background: #fff; color: #25313d; margin: 0; }
+.ffDashboard .ffEmailField input:focus-visible { outline: 2px solid #087443; outline-offset: 2px; }
+.ffDashboard .ffAccountActions > form { margin: 0; }
+.ffDashboard .ffAccountActions .ffButton { display: inline-flex !important; width: auto !important; max-width: 100%; min-height: 42px; padding: 8px 14px !important; font-size: 14px; align-items: center; justify-content: center; margin: 0 !important; white-space: normal; line-height: 1.3; }
+.ffDashboard .ffAccountActions .ffButton:disabled { opacity: .55; cursor: not-allowed; }
+.ffDashboard .ffAccountCard .ffStatusGrid { border-top: 1px solid var(--ff-border); }
+.ffDashboard .ffAccountCard .ffMetric { align-content: start; min-width: 0; }
+.ffDashboard .ffVersion { padding: 0 16px 14px; overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .ffDashboard .ffAccountBody, .ffDashboard .ffAccountCard .ffSectionHeader { padding: 12px; }
+  .ffDashboard .ffAccountActions, .ffDashboard .ffAccountForm { display: grid; width: 100%; grid-template-columns: minmax(0,1fr); }
+  .ffDashboard .ffAccountActions .ffButton { width: 100% !important; }
+  .ffDashboard .ffAccountCard .ffMetric { grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); align-items: start; gap: 8px; padding: 11px 12px; }
+  .ffDashboard .ffAccountCard .ffMetric:last-child { border-bottom: 0; }
+  .ffDashboard .ffHeroHeader { padding: 14px; }
+  .ffDashboard .ffActionGrid { padding: 0 14px 14px; }
+}
+
+@media (min-width: 360px) and (max-width: 700px) {
+  .ffDashboard .ffActionGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ffDashboard .ffActionGrid input[name=action_portal] { grid-column: 1 / -1; }
+  .ffDashboard .ffActionGrid .ffButton { font-size: 12px; }
+}
