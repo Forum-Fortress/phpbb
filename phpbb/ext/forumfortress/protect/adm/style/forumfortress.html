@@ -6,7 +6,7 @@
 
 <div class="ffDashboard">
 	<section class="ffCard ffHero">
-		<div class="ffHeroHeader"><div class="ffMark" aria-hidden="true"><i></i><i></i><i></i></div><div class="ffHeroCopy"><strong>{L_ACP_FORUMFORTRESS_SETTINGS}</strong><span>{L_ACP_FORUMFORTRESS_EXPLAIN}</span></div><span class="ffPill<!-- IF FFPROTECT_SITE_STATUS --> is-connected<!-- ENDIF -->"><!-- IF FFPROTECT_SITE_STATUS -->{L_ACP_FORUMFORTRESS_CONNECTED}<!-- ELSE -->{L_ACP_FORUMFORTRESS_CONFIGURED}<!-- ENDIF --></span></div>
+		<div class="ffHeroHeader"><div class="ffMark" aria-hidden="true"><i></i><i></i><i></i></div><div class="ffHeroCopy"><strong>{L_ACP_FORUMFORTRESS_SETTINGS}</strong><span>{L_ACP_FORUMFORTRESS_EXPLAIN}</span></div><span class="ffPill<!-- IF FFPROTECT_ACCOUNT_ACTIVE --> is-connected<!-- ENDIF -->">{FFPROTECT_PROTECTION_LABEL}</span></div>
 		<form method="post" action="{U_ACTION}" class="ffActionGrid" rel="noopener noreferrer">
 			<!-- IF FFPROTECT_CAN_PORTAL and FFPROTECT_ENABLED --><input class="button1 ffButton ffButton--primary" type="submit" name="action_portal" value="Open Forum Fortress portal ↗" formtarget="_blank" /><!-- ENDIF -->
 			<!-- IF FFPROTECT_CAN_PORTAL --><!-- IF FFPROTECT_ATTACK_MODE_ACTIVE --><input class="button1 ffButton" type="submit" name="action_attack_off" value="{L_ACP_FORUMFORTRESS_ATTACK_MODE_DISABLE}" /><!-- ELSE --><input class="button1 ffButton ffButton--attack" type="submit" name="action_attack_on" value="{L_ACP_FORUMFORTRESS_ATTACK_MODE_ENABLE}" /><!-- ENDIF --><!-- ENDIF -->
@@ -48,7 +48,7 @@
 	<section class="ffCard">
 		<div class="ffSectionHeader"><div><strong>{L_ACP_FORUMFORTRESS_SITE_STATUS}</strong><span>{L_ACP_FORUMFORTRESS_CURRENT_DETAILS}</span></div><a href="{U_ACTION}">{L_ACP_FORUMFORTRESS_REFRESH}</a></div>
 		<div class="ffStatusGrid">
-			<div class="ffMetric<!-- IF FFPROTECT_SITE_STATUS --> is-good<!-- ENDIF -->"><span>{L_ACP_FORUMFORTRESS_PROTECTION}</span><strong><!-- IF FFPROTECT_SITE_STATUS -->{L_ACP_FORUMFORTRESS_ACTIVE}<!-- ELSE -->{L_ACP_FORUMFORTRESS_CONFIGURED}<!-- ENDIF --></strong></div>
+			<div class="ffMetric<!-- IF FFPROTECT_ACCOUNT_ACTIVE --> is-good<!-- ENDIF -->"><span>{L_ACP_FORUMFORTRESS_PROTECTION}</span><strong>{FFPROTECT_PROTECTION_LABEL}</strong></div>
 			<div class="ffMetric"><span>{L_ACP_FORUMFORTRESS_PLAN}</span><strong><!-- IF FFPROTECT_SITE_PLAN -->{FFPROTECT_SITE_PLAN}<!-- ELSE -->{L_ACP_FORUMFORTRESS_UNKNOWN}<!-- ENDIF --></strong></div>
 			<div class="ffMetric"><span>{L_ACP_FORUMFORTRESS_PREFERRED_ENDPOINT}</span><strong><!-- IF FFPROTECT_PREFERRED_ENDPOINT -->{FFPROTECT_PREFERRED_ENDPOINT}<!-- ELSE -->{L_ACP_FORUMFORTRESS_UNKNOWN}<!-- ENDIF --></strong></div>
 			<div class="ffMetric"><span>{L_ACP_FORUMFORTRESS_TEST_ANSWERED_ENDPOINT}</span><strong><!-- IF FFPROTECT_TEST_ANSWERED_ENDPOINT -->{FFPROTECT_TEST_ANSWERED_ENDPOINT}<!-- ELSE -->{L_ACP_FORUMFORTRESS_UNKNOWN}<!-- ENDIF --></strong></div>

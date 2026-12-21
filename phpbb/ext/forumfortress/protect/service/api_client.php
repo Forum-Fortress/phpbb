@@ -55,7 +55,7 @@ require_once __DIR__ . '/ClientIp.php';
 class api_client
 {
 	public const PLATFORM = 'phpbb';
-	public const PLUGIN_VERSION = '1.3.8';
+	public const PLUGIN_VERSION = '1.3.9';
 	public const CONTROL_PLANE_BASE_URL = 'https://api.ffapi.net';
 	protected const HOURLY_SYNC_MIN_INTERVAL = 540;
 	protected const STANDARD_HEARTBEAT_INTERVAL_SECONDS = 3600;

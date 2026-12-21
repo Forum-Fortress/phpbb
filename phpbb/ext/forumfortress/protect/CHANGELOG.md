@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.9
+
+- Show confirmed protection consistently in the admin dashboard, including disabled, unconnected, limited and stale states.
+
 ## 1.3.8
 
 - Remove retired plugin configuration keys after native data purge.

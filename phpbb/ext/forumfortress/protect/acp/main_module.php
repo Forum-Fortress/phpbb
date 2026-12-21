@@ -283,7 +283,7 @@ class main_module
 			'FFPROTECT_ACTION_RESULT_TITLE' => $action_result['title'] ?? '',
 			'FFPROTECT_ACTION_RESULT_ERROR' => $action_result['error'] ?? '',
 			'FFPROTECT_ACTION_RESULT_PAYLOADS' => $action_result['payloads'] ?? [],
-			'FFPROTECT_SITE_STATUS' => $site_status ? true : false,
+			'FFPROTECT_PROTECTION_LABEL' => \ForumFortressAdminStatus::protectionLabel(!empty($config['ffprotect_enabled']), $card),
 			'FFPROTECT_SITE_PLAN' => (string) ($site_status['plan'] ?? ''),
 			'FFPROTECT_SITE_REGISTRATION_REQUIRED' => isset($site_status['registration_required']) ? ((bool) $site_status['registration_required'] ? $user->lang('ACP_FORUMFORTRESS_YES') : $user->lang('ACP_FORUMFORTRESS_NO')) : $user->lang('ACP_FORUMFORTRESS_UNKNOWN'),
 			'FFPROTECT_SHOW_REGISTRATION' => in_array($card['account'], ['anonymous', 'pending', 'recovery'], true),
